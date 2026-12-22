@@ -53,3 +53,5 @@ $p = Get-AppxPackage -Name $paketAdi
 if (-not $p) { throw 'Paket kaydedilemedi' }
 Write-Host "Kaydedildi: $($p.PackageFullName)"
 Write-Host 'Panoyu Win+W ile açın, + düğmesinden "Echora" öğesini ekleyin.'
+# Pano hizmeti Geliştirici Modu'nu yalnız başlarken okuyor: mod sonradan açıldıysa öğeyi listelemez.
+Write-Host 'Listede yoksa oturumu kapatıp açın ya da Görev Yöneticisi''nden WidgetService ile WidgetBoard''u sonlandırın.'

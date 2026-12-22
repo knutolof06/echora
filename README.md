@@ -51,6 +51,9 @@ Echora, Windows 11'in "Pencere öğeleri" panosuna (Win+W) da eklenebilir: karar
 .\araclar\pencere-ogesi.ps1
 ```
 
+Sonra Win+W > + ile ekle. Echora listede yoksa oturumu kapatıp aç: Windows, sonradan açılan Geliştirici
+Modu'nu pano hizmeti yeniden başlayınca görür.
+
 Echora güncellenince betiği yeniden çalıştır: öğe kendiliğinden güncellenmez. Kaldırmak için `-Kaldir` ekle
 (`kaldir.ps1` de kaldırır).
 
