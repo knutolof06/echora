@@ -65,7 +65,7 @@ jobs:
           # Aciklamali etiketin nesnesi (mesaji icin) acikca alinir (genel depo; kimlik gerekmez).
           git fetch --force --no-tags origin "refs/tags/$($env:ETIKET):refs/tags/$($env:ETIKET)"
           $meta = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
-          $surum = ($meta.packages | Where-Object { $_.name -eq 'yanki' }).version
+          $surum = ($meta.packages | Where-Object { $_.name -eq 'echora' }).version
           if ("v$surum" -ne $env:ETIKET) { throw "Etiket $env:ETIKET, Cargo.toml surumu ${surum}: eslesmiyor" }
           Write-Host "Surum: $surum"
           [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "surum=$surum`n")
@@ -115,12 +115,8 @@ jobs:
           rustc -vV
           windres --version
 
-      - name: Vosk modeli ve kutuphanesi (SHA-256 dogrulamali)
-        run: .\araclar\modelleri-indir.ps1
-
       - name: Sina
         run: |
-          $env:PATH = "$PWD\modeller\vosk-win64-0.3.45;$env:PATH"
           cargo test --workspace --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

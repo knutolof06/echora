@@ -4,17 +4,17 @@
 
 .DESCRIPTION
     Yerelde ve GitHub Actions'ta aynı betik çalışır (PowerShell 5.1 uyumlu).
-    1. `cargo build --release --locked -p yanki` (-DerlemeYok ile atlanır).
-    2. dist\Echora-<sürüm>-win64\ altına: echora.exe, 4 Vosk/MinGW DLL'i,
-       modeller\vosk-model-small-tr-0.3\ (tam klasör), README.md, UCUNCU-TARAF.txt.
+    1. `cargo build --release --locked -p echora` (-DerlemeYok ile atlanır).
+    2. dist\Echora-<sürüm>-win64\ altına: echora.exe, README.md, UCUNCU-TARAF.txt ve 0.3
+       güncelleyicisi için küçük metin köprü dosyaları (4 DLL adı ve modelin final.mdl'i; 0.4
+       kurulumu bunları kopyalamaz).
     3. dist\Echora-<sürüm>-win64.zip (girdiler "Echora-<sürüm>-win64/" altında, "/" ayırıcılı,
        sıralı).
     4. dist\Echora-Kurulum-<sürüm>.exe: zip, ECHORA_PAKET_ZIP ile `cargo build --release --locked
        -p kurulum` sırasında exe'ye gömülür; `--dogrula` ile (pencere açmadan) denetlenir.
     5. dist\SHA256SUMS.txt (sha256sum biçimi): zip ve kurulum exe'si.
 
-    Sürüm `cargo metadata`'dan (workspace sürümü) okunur. Gerekenler: modeller\ altında Vosk modeli
-    ve kütüphanesi (modeller\OKU.md); kütüphane başka yerdeyse VOSK_LIB_DIR.
+    Sürüm `cargo metadata`'dan (workspace sürümü) okunur.
 
 .PARAMETER DerlemeYok
     echora.exe derlemesini atlar; mevcut target\release\echora.exe kullanılır (kurulum exe'si yine derlenir).
@@ -37,28 +37,41 @@ if (-not $Cikti) { $Cikti = Join-Path $kok 'dist' }
 
 $meta = & cargo metadata --no-deps --format-version 1 --manifest-path (Join-Path $kok 'Cargo.toml') | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw "cargo metadata başarısız (çıkış kodu $LASTEXITCODE)" }
-$surum = ($meta.packages | Where-Object { $_.name -eq 'yanki' }).version
+$surum = ($meta.packages | Where-Object { $_.name -eq 'echora' }).version
 if (-not $surum -or $surum -notmatch '^\d+\.\d+\.\d+$') { throw "Sürüm okunamadı ya da X.Y.Z değil: '$surum'" }
 Write-Host "Echora $surum paketleniyor"
 
-$model = Join-Path $kok 'modeller\vosk-model-small-tr-0.3'
-$vosk = if ($env:VOSK_LIB_DIR) { $env:VOSK_LIB_DIR } else { Join-Path $kok 'modeller\vosk-win64-0.3.45' }
-$dller = 'libvosk.dll', 'libstdc++-6.dll', 'libgcc_s_seh-1.dll', 'libwinpthread-1.dll'
-if (-not (Test-Path (Join-Path $model 'final.mdl'))) { throw "Tanıma modeli yok: $model (modeller\OKU.md)" }
-foreach ($d in $dller) {
-    if (-not (Test-Path (Join-Path $vosk $d))) { throw "Vosk kütüphanesi eksik: $(Join-Path $vosk $d) (modeller\OKU.md)" }
-}
+# 0.3.0'ın güncelleyicisi zip'te bu dosyaları arar, biri eksikse güncellemeyi reddeder.
+$kopruler = @(
+    'libvosk.dll'
+    'libstdc++-6.dll'
+    'libgcc_s_seh-1.dll'
+    'libwinpthread-1.dll'
+    'modeller/vosk-model-small-tr-0.3/final.mdl'
+)
 
 if (-not $DerlemeYok) {
-    Write-Host 'Derleniyor (cargo build --release --locked -p yanki)...'
+    Write-Host 'Derleniyor (cargo build --release --locked -p echora)...'
     Push-Location $kok
     try {
-        & cargo build --release --locked -p yanki
+        & cargo build --release --locked -p echora
         if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız (çıkış kodu $LASTEXITCODE)" }
     } finally { Pop-Location }
 }
 $exe = Join-Path $kok 'target\release\echora.exe'
 if (-not (Test-Path $exe)) { throw "Derlenmiş echora.exe yok: $exe" }
+
+# Zip'te exe'nin yanında aynı adlı metin dosyaları durur: exe bu DLL'lerden birini içe aktarsaydı açılamazdı.
+if (Get-Command objdump -ErrorAction SilentlyContinue) {
+    # Ad bilerek $Cikti değil: PowerShell büyük/küçük harf ayırmaz.
+    $aktarimlar = & objdump -p $exe
+    if ($LASTEXITCODE -ne 0) { throw "objdump başarısız (çıkış kodu $LASTEXITCODE)" }
+    $alinan = @($aktarimlar | Select-String -Pattern 'DLL Name:\s*(\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+    $cakisan = @($alinan | Where-Object { $kopruler -contains $_ })
+    if ($cakisan.Count -gt 0) { throw "echora.exe köprü dosyasıyla aynı adlı DLL içe aktarıyor: $($cakisan -join ', ')" }
+} else {
+    Write-Warning 'objdump yok: echora.exe içe aktarma listesi denetlenmedi.'
+}
 
 $ad = "Echora-$surum-win64"
 $klasor = Join-Path $Cikti $ad
@@ -73,9 +86,11 @@ Get-ChildItem -LiteralPath $Cikti -File -ErrorAction SilentlyContinue |
 
 New-Item -ItemType Directory -Force -Path $klasor | Out-Null
 Copy-Item $exe -Destination $klasor
-foreach ($d in $dller) { Copy-Item (Join-Path $vosk $d) -Destination $klasor }
-New-Item -ItemType Directory -Force -Path (Join-Path $klasor 'modeller') | Out-Null
-Copy-Item $model -Destination (Join-Path $klasor 'modeller') -Recurse
+foreach ($k in $kopruler) {
+    $yol = Join-Path $klasor $k.Replace('/', '\')
+    New-Item -ItemType Directory -Force -Path (Split-Path $yol) | Out-Null
+    [System.IO.File]::WriteAllText($yol, "Echora 0.3 guncelleyicisi icin yer tutucu; kullanilmaz.`r`n")
+}
 Copy-Item (Join-Path $kok 'README.md') -Destination $klasor
 Copy-Item (Join-Path $kok 'araclar\UCUNCU-TARAF.txt') -Destination $klasor
 

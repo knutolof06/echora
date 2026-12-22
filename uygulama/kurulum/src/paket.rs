@@ -1,9 +1,9 @@
 //! Gömülü sürüm zip'i: özet doğrulama, güvenli açma ve eski geçici klasör temizliği.
 //!
-//! Zip açıcısı `uygulama/yanki/src/guncelleme.rs`'teki güncelleyiciyle AYNI reddetme kurallarına
+//! Zip açıcısı `crates/sistem/src/guncelleyici.rs`'teki güncelleyiciyle AYNI reddetme kurallarına
 //! uyar (mutlak yol, `..`, sürücü/akış adı, ayrılmış aygıt adı, nokta/boşlukla biten bileşen,
 //! yinelenen girdi, şifreli girdi, sembolik bağ, desteklenmeyen sıkıştırma, boyut sınırları).
-//! Kod kopyadır (ortak crate Ç ajanının alanını bozardı); testler de aynı vakaları taşır.
+//! Kod bilerek kopyadır (kurulum exe'si küçük kalsın); testler de aynı vakaları taşır.
 
 use std::collections::HashSet;
 use std::io::{Cursor, Read};
@@ -267,7 +267,7 @@ mod testler {
             (PathBuf::from("Echora-0.1.0-win64").join("echora.exe"), false)
         );
         assert_eq!(zip_girdi_yolu("a\\b\\c.txt").unwrap().0, PathBuf::from("a").join("b").join("c.txt"));
-        assert_eq!(zip_girdi_yolu("modeller/").unwrap(), (PathBuf::from("modeller"), true));
+        assert_eq!(zip_girdi_yolu("alt/").unwrap(), (PathBuf::from("alt"), true));
         assert_eq!(zip_girdi_yolu("./a/./b").unwrap().0, PathBuf::from("a").join("b"));
         for kotu in [
             "../echora.exe",
@@ -392,7 +392,7 @@ mod testler {
     #[test]
     fn zip_yinelenen_girdi_reddedilir() {
         let t = Gecici::yeni("yinelenen");
-        let z = zip_yaz(&[("E/libvosk.dll", b"iyi"), ("e\\LIBVOSK.DLL", b"kotu")]);
+        let z = zip_yaz(&[("E/echora.exe", b"iyi"), ("e\\ECHORA.EXE", b"kotu")]);
         assert!(zip_ac(&z, &t.0.join("a")).unwrap_err().contains("yinelenen"));
         assert!(zip_denetle(&z).is_err());
     }
@@ -400,11 +400,11 @@ mod testler {
     #[test]
     fn zip_kok_klasoru_ve_exe_ister() {
         // echora.exe yok.
-        assert!(zip_denetle(&zip_yaz(&[("E/a.dll", b"1")])).unwrap_err().contains("echora.exe"));
+        assert!(zip_denetle(&zip_yaz(&[("E/a.txt", b"1")])).unwrap_err().contains("echora.exe"));
         // Kök klasörsüz (tek bileşenli) girdi.
         assert!(zip_denetle(&zip_yaz(&[("echora.exe", b"1")])).is_err());
         // İki farklı kök.
-        assert!(zip_denetle(&zip_yaz(&[("E/echora.exe", b"1"), ("F/x.dll", b"2")])).unwrap_err().contains("tek kök"));
+        assert!(zip_denetle(&zip_yaz(&[("E/echora.exe", b"1"), ("F/x.txt", b"2")])).unwrap_err().contains("tek kök"));
         // echora.exe iç içe klasörde: sayılmaz.
         assert!(zip_denetle(&zip_yaz(&[("E/alt/echora.exe", b"1")])).is_err());
         // Büyük/küçük harf duyarsız.

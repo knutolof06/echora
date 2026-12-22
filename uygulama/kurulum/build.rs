@@ -6,7 +6,7 @@ use sha2::{Digest, Sha256};
 /// 1. `ECHORA_PAKET_ZIP` (mutlak yol) verilmişse zip'i OUT_DIR'a kopyalar, SHA-256'sını hesaplayıp
 ///    `ECHORA_PAKET_SHA256` derleme sabiti olarak gömer ve `paketli` yapılandırmasını açar
 ///    (main.rs zip'i `include_bytes!` ile gömer). Verilmemişse paketsiz "geliştirme" derlemesi olur.
-/// 2. Simgeyi ve sürüm bilgisini Windows kaynağı olarak gömer (windres; yanki/build.rs ile aynı yöntem).
+/// 2. Simgeyi ve sürüm bilgisini Windows kaynağı olarak gömer (windres; echora/build.rs ile aynı yöntem).
 fn main() {
     println!("cargo:rustc-check-cfg=cfg(paketli)");
     println!("cargo:rerun-if-env-changed=ECHORA_PAKET_ZIP");
@@ -48,7 +48,7 @@ fn rc_dizgesi(s: &str) -> String {
 }
 
 fn kaynak_derle() {
-    let ico = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("yanki").join("kaynak").join("echora.ico");
+    let ico = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("echora").join("kaynak").join("echora.ico");
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
     let surum = env!("CARGO_PKG_VERSION");
     let sayilar = surum_sayilari(surum);

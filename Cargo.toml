@@ -1,9 +1,9 @@
 [workspace]
 resolver = "2"
-members = ["crates/kulak", "crates/anlayici", "araclar/olcum", "crates/komut", "crates/eylemci", "crates/sahne", "uygulama/yanki", "crates/studyo", "uygulama/kurulum"]
+members = ["crates/cekirdek", "crates/donanim", "crates/sistem", "crates/panel", "uygulama/echora", "uygulama/kurulum"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 
 [profile.release]

@@ -3,6 +3,21 @@
 Her sürüm için bir `## vX.Y.Z` bölümü; sürüm hattı (`.github/workflows/surum.yml`) GitHub
 Release notunu buradan alır.
 
+## v0.4.0
+
+Echora artık tek bir iş yapıyor: sen yokken ekranı karartmak.
+
+- **Yeni panel.** Süreyi, güneşi yay üzerinde sürükleyerek ayarla. Bugünün karanlık dönemleri ve son
+  yedi gün görünür; sık vazgeçiyorsan daha uygun bir süre önerir.
+- **Gün batımı ve gün doğumu.** Geri sayımda ekran yavaşça kararır, dönüşte yumuşakça aydınlanır.
+- **Şimdi karart** ve **Uyanık kal** (30 dakika - 4 saat): panelden ya da tepsiden.
+- **Görüşmedeyken bekler.** Bir uygulama mikrofonu kullanıyorsa ekran kararmaz.
+- **Düzeltildi:** medya çalarken geri sayım bir an görünüp kayboluyordu.
+- **Düzeltildi:** monitör iki kez yanıt vermezse karartma yeniden başlatılana dek susuyordu.
+- **Kaldırıldı:** sesli komut, efektler, kısayollar, komut paleti, zamanlı komutlar, sahneler, çift alkış,
+  uygulama açma ve monitörün kendi sensörünün ayarı. Kurulum yaklaşık 118 MB'tan 10 MB'ın altına indi.
+- Ayarların ve karanlık geçmişin 0.3'ten kendiliğinden taşınır.
+
 ## v0.3.0
 
 - **Yakınlık (yalnız ASUS ROG Strix OLED XG27UCDMG):** kimse yokken monitörün sağ alt köşesinde

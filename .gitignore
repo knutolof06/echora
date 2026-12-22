@@ -1,6 +1,4 @@
 target/
-modeller/*
-!modeller/OKU.md
-*.wav
+modeller/
 dist/
 docs/

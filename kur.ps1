@@ -4,12 +4,11 @@
 
 .DESCRIPTION
     1. `cargo build --release` ile derler.
-    2. echora.exe, Vosk DLL'leri ve Türkçe tanıma modelini hedef klasöre kopyalar
-       (varsayılan: %LOCALAPPDATA%\Programs\Echora).
-    3. Başlat menüsüne "Echora" ve "Echora Stüdyo" kısayollarını ekler (-KisayolYok ile atlanır).
+    2. echora.exe'yi hedef klasöre kopyalar (varsayılan: %LOCALAPPDATA%\Programs\Echora).
+    3. Başlat menüsüne "Echora" ve "Echora Paneli" kısayollarını ekler (-KisayolYok ile atlanır).
 
     Ayarlarınız (%APPDATA%\Echora) ve kayıtlarınız (%LOCALAPPDATA%\Echora) bu betikten etkilenmez.
-    "Windows ile başlat" seçeneği kurulu echora.exe'den açılan Stüdyo'da etkinleşir.
+    "Windows ile başlat" seçeneği kurulu echora.exe'den açılan panelde etkinleşir.
 
 .PARAMETER Hedef
     Kurulum klasörü.
@@ -32,22 +31,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $kok = $PSScriptRoot
-$model = Join-Path $kok 'modeller\vosk-model-small-tr-0.3'
-$vosk = Join-Path $kok 'modeller\vosk-win64-0.3.45'
-$dller = 'libvosk.dll', 'libstdc++-6.dll', 'libgcc_s_seh-1.dll', 'libwinpthread-1.dll'
-
-if (-not (Test-Path (Join-Path $model 'final.mdl'))) {
-    throw "Tanıma modeli bulunamadı: $model (modeller\OKU.md'ye bakın)"
-}
-foreach ($d in $dller) {
-    if (-not (Test-Path (Join-Path $vosk $d))) { throw "Vosk kütüphanesi eksik: $d (modeller\OKU.md)" }
-}
 
 if (-not $DerlemeYok) {
     Write-Host 'Derleniyor (cargo build --release)...'
     Push-Location $kok
     try {
-        & cargo build --release -p yanki
+        & cargo build --release -p echora
         if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız (çıkış kodu $LASTEXITCODE)" }
     } finally { Pop-Location }
 }
@@ -63,14 +52,6 @@ if ($calisan) {
 
 New-Item -ItemType Directory -Force -Path $Hedef | Out-Null
 Copy-Item $exe -Destination $Hedef -Force
-foreach ($d in $dller) { Copy-Item (Join-Path $vosk $d) -Destination $Hedef -Force }
-
-$hedefModel = Join-Path $Hedef 'modeller\vosk-model-small-tr-0.3'
-if (-not (Test-Path (Join-Path $hedefModel 'final.mdl'))) {
-    Write-Host 'Tanıma modeli kopyalanıyor (~50 MB)...'
-    New-Item -ItemType Directory -Force -Path (Split-Path $hedefModel) | Out-Null
-    Copy-Item $model -Destination (Split-Path $hedefModel) -Recurse -Force
-}
 
 # Uygulamanın eski adı "Yankı"ydı: önceki kurulum (çalışmıyorsa) kaldırılır. Ayarlar silinmez,
 # Echora ilk açılışta %APPDATA%\Yanki ve %LOCALAPPDATA%\Yanki klasörlerini yeni ada taşır.
@@ -94,14 +75,15 @@ if (-not $KisayolYok) {
     $k = $kabuk.CreateShortcut((Join-Path $menu 'Echora.lnk'))
     $k.TargetPath = Join-Path $Hedef 'echora.exe'
     $k.WorkingDirectory = $Hedef
-    $k.Description = 'Sesli komutla bilgisayar kontrolü'
+    $k.Description = 'Hareketsizlikte ekranı karartır'
     $k.Save()
-    $s = $kabuk.CreateShortcut((Join-Path $menu 'Echora Stüdyo.lnk'))
-    $s.TargetPath = Join-Path $Hedef 'echora.exe'
-    $s.Arguments = '--studyo'
-    $s.WorkingDirectory = $Hedef
-    $s.Description = 'Echora ayarları ve efekt önizlemesi'
-    $s.Save()
+    $p = $kabuk.CreateShortcut((Join-Path $menu 'Echora Paneli.lnk'))
+    $p.TargetPath = Join-Path $Hedef 'echora.exe'
+    $p.Arguments = '--panel'
+    $p.WorkingDirectory = $Hedef
+    $p.Description = 'Echora ayarları'
+    $p.Save()
+    Remove-Item (Join-Path $menu 'Echora Stüdyo.lnk') -Force -ErrorAction SilentlyContinue
     Write-Host "Başlat menüsü kısayolları: $menu"
 }
 

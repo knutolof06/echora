@@ -1,8 +1,0 @@
-[package]
-name = "komut"
-version.workspace = true
-edition.workspace = true
-
-[dependencies]
-serde = { version = "1", features = ["derive"] }
-toml = "1"

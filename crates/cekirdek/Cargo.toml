@@ -1,0 +1,9 @@
+[package]
+name = "cekirdek"
+version.workspace = true
+edition.workspace = true
+
+# Saf mantık: Windows bağımlılığı yok.
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1"

@@ -4,7 +4,7 @@
 //! Çalışınca: gömülü baytların SHA-256'sını derleme sabitiyle doğrular, eski `%TEMP%\Echora-Kurulum-*`
 //! klasörlerini temizler, zip'i `%TEMP%\Echora-Kurulum-<pid>-<zaman>\` altına açar (yol güvenliği
 //! güncelleyiciyle aynı) ve oradaki `echora.exe`'yi argümansız başlatır: kurulu olmadığı için Echora
-//! kendi kurulum sihirbazını açar. Paketsiz (geliştirme) derlemede yalnız açıklayıcı bir ileti gösterir.
+//! kurulum ekranını kendisi açar. Paketsiz (geliştirme) derlemede yalnız açıklayıcı bir ileti gösterir.
 //!
 //! Bayraklar (pencere açmadan, çıkış koduyla): `--surum`, `--dogrula` (gömülü paketin özeti ve zip
 //! içeriği; 0 = tamam). Çıktı yalnız stdout yönlendirilmişse görünür (GUI alt sistemi).

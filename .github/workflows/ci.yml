@@ -88,19 +88,6 @@ jobs:
           key: cargo-${{ runner.os }}-gnu-${{ hashFiles('Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-gnu-
 
-      # Yalniz ARSIVLER onbellege alinir; betik her kosuda SHA-256'yi yeniden hesaplar ve
-      # klasorleri dogrulanmis arsivden yeniden acar (onbellekteki acilmis dosyaya guvenilmez).
-      - name: Vosk arsiv onbellegi
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            modeller/vosk-model-small-tr-0.3.zip
-            modeller/vosk-win64-0.3.45.zip
-          key: vosk-zip-${{ hashFiles('araclar/modelleri-indir.ps1') }}
-
-      - name: Vosk modeli ve kutuphanesi (SHA-256 dogrulamali)
-        run: .\araclar\modelleri-indir.ps1
-
       - name: Derle (uyarilar hata)
         env:
           RUSTFLAGS: -D warnings
@@ -138,6 +125,5 @@ jobs:
         env:
           RUSTFLAGS: -D warnings
         run: |
-          $env:PATH = "$PWD\modeller\vosk-win64-0.3.45;$env:PATH"
           cargo test --workspace --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

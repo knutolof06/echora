@@ -1,8 +1,0 @@
-[package]
-name = "anlayici"
-version.workspace = true
-edition.workspace = true
-build = "build.rs"
-
-[dependencies]
-vosk = "0.3.1"
