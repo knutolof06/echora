@@ -12,6 +12,7 @@ Echora artık tek bir iş yapıyor: sen yokken ekranı karartmak.
 - **Gün batımı ve gün doğumu.** Geri sayımda ekran yavaşça kararır, dönüşte yumuşakça aydınlanır.
 - **Şimdi karart** ve **Uyanık kal** (30 dakika - 4 saat): panelden ya da tepsiden.
 - **Görüşmedeyken bekler.** Bir uygulama mikrofonu kullanıyorsa ekran kararmaz.
+- **Windows 11 pencere öğesi (deneysel):** yalnız kaynaktan ve Geliştirici Modu açıkken; bkz. README.
 - **Düzeltildi:** medya çalarken geri sayım bir an görünüp kayboluyordu.
 - **Düzeltildi:** monitör iki kez yanıt vermezse karartma yeniden başlatılana dek susuyordu.
 - **Kaldırıldı:** sesli komut, efektler, kısayollar, komut paleti, zamanlı komutlar, sahneler, çift alkış,

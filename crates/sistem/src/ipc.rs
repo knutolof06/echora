@@ -4,13 +4,14 @@
 //! `CanliDurum`dur.
 //!
 //! Güvenlik: aynı sınıf adlı bir pencereyi herhangi bir süreç açabilir. İleti yalnız sahibi sürecin
-//! görüntüsü panelin kendi exe'siyle AYNI olan pencereye gönderilir.
+//! görüntüsü beklenen exe (panelde kendi exe'si, pencere öğesinde kurulu `echora.exe`) olan pencereye gönderilir.
 //!
 //! Kuru kipte (`ECHORA_KURU` dolu) sınıf `Echora.Tepsi.Kuru`'dur. Gönderim
 //! `SendMessageTimeoutW(SMTO_ABORTIFHUNG, 2000 ms)` iledir: arka plan askıdaysa panel donmaz.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::OnceLock;
 
 use windows::core::{w, PWSTR};
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, WPARAM};
@@ -52,6 +53,14 @@ pub const ZAMAN_ASIMI_MS: u32 = 2000;
 
 /// Örnek kipinde (geliştirme denemesi) hiçbir ileti gönderilmez.
 static KAPALI: AtomicBool = AtomicBool::new(false);
+
+/// Echora'nın exe'si; verilmezse kendi exe'miz (panel aynı ikilidir, pencere öğesi değildir).
+static ECHORA: OnceLock<PathBuf> = OnceLock::new();
+
+/// İletilerin yalnız bu exe'nin penceresine gitmesini sağlar. İlk çağrı geçerlidir.
+pub fn echora_exe(yol: PathBuf) {
+    let _ = ECHORA.set(yol);
+}
 
 pub fn kapat() {
     KAPALI.store(true, Ordering::SeqCst);
@@ -120,9 +129,9 @@ fn pencere_sureci_yolu(hwnd: HWND) -> Option<PathBuf> {
     Some(PathBuf::from(String::from_utf16_lossy(&tampon[..uzunluk as usize])))
 }
 
-/// Sahibi bizim exe'miz olan ilk `Echora.Tepsi` penceresi.
+/// Sahibi beklenen exe olan ilk `Echora.Tepsi` penceresi.
 fn dogrulanmis_pencere() -> Option<HWND> {
-    let kendi = std::env::current_exe().ok()?;
+    let beklenen = ECHORA.get().cloned().or_else(|| std::env::current_exe().ok())?;
     let sinif = if kuru_mu() { w!("Echora.Tepsi.Kuru") } else { w!("Echora.Tepsi") };
     for ust in [None, Some(HWND_MESSAGE)] {
         let mut onceki: Option<HWND> = None;
@@ -130,7 +139,7 @@ fn dogrulanmis_pencere() -> Option<HWND> {
         for _ in 0..64 {
             // SAFETY: sabit sınıf adı; salt-okuma araması.
             let Ok(h) = (unsafe { FindWindowExW(ust, onceki, sinif, None) }) else { break };
-            if pencere_sureci_yolu(h).is_some_and(|y| ayni_yol(&y, &kendi)) {
+            if pencere_sureci_yolu(h).is_some_and(|y| ayni_yol(&y, &beklenen)) {
                 return Some(h);
             }
             onceki = Some(h);

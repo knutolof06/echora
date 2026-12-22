@@ -39,6 +39,21 @@ süre önerir.
 - **Uyanık kal:** 30 dakikadan 4 saate kadar karartmayı bekletir.
 - **Önizle:** gün batımını ekranı kapatmadan gösterir.
 
+## Windows pencere öğesi (deneysel)
+
+<img src="gorsel/pencere-ogesi.png" width="240" alt="Pencere öğesi: gün batımı üstünde karartma süresi, bugünkü karanlık ve iki düğme">
+
+Echora, Windows 11'in "Pencere öğeleri" panosuna (Win+W) da eklenebilir: karartma süresi, bugünkü karanlık,
+"Şimdi karart" ve "1 sa uyanık kal". Kurulum paketinde yoktur: öğe imzasız olduğu için Windows onu yalnız
+**Geliştirici Modu** açıkken kabul eder. Kaynaktan, Echora kuruluyken:
+
+```
+.\araclar\pencere-ogesi.ps1
+```
+
+Echora güncellenince betiği yeniden çalıştır: öğe kendiliğinden güncellenmez. Kaldırmak için `-Kaldir` ekle
+(`kaldir.ps1` de kaldırır).
+
 ## Bir şey ters giderse
 
 - Monitör karanlık kaldıysa: Echora yeniden açılınca onu açar. Son çare monitörün güç düğmesidir.
@@ -82,3 +97,4 @@ cargo run -p echora -- --kuru --sure 120 --ayar deneme\karartma.toml
 | `crates/panel` | panel penceresi |
 | `uygulama/echora` | tepsi, karartma makinesi, geri sayım ve perde |
 | `uygulama/kurulum` | tek dosyalık kurulum exe'si |
+| `uygulama/pencere-ogesi` | Windows 11 pencere öğesi (ayrı, isteğe bağlı) |

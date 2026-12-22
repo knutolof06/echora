@@ -1449,6 +1449,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "pencere-ogesi"
+version = "0.4.0"
+dependencies = [
+ "cekirdek",
+ "png",
+ "serde_json",
+ "sistem",
+ "windows",
+ "windows-core",
+]
+
+[[package]]
 name = "peniko"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

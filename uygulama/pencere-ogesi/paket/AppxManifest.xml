@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sürüm, araclar/pencere-ogesi.ps1 tarafından kök Cargo.toml'dan yazılır. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 com rescap">
+  <Identity Name="Echora.PencereOgesi" Publisher="CN=Echora" Version="0.0.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Echora</DisplayName>
+    <PublisherDisplayName>Echora</PublisherDisplayName>
+    <Logo>Resimler\simge-50.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+    <PackageDependency Name="Microsoft.WindowsAppRuntime.1.8" MinVersion="8000.0.0.0"
+      Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="tr-TR" />
+  </Resources>
+  <Applications>
+    <Application Id="Oge" Executable="echora-oge.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Echora" Description="Echora pencere öğesi" BackgroundColor="transparent"
+        Square150x150Logo="Resimler\simge-150.png" Square44x44Logo="Resimler\simge-44.png" AppListEntry="none" />
+      <Extensions>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="echora-oge.exe" DisplayName="Echora pencere öğesi">
+              <!-- src/main.rs'deki SINIF ile AYNI olmalı. -->
+              <com:Class Id="5e0f4c1b-7a52-4d0e-9b1c-3f6d2a81c7e4" DisplayName="Echora pencere öğesi" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="Echora" Id="Echora" PublicFolder="Public">
+            <uap3:Properties>
+              <WidgetProvider>
+                <ProviderIcons>
+                  <Icon Path="Resimler\simge-44.png" />
+                </ProviderIcons>
+                <Activation>
+                  <CreateInstance ClassId="5e0f4c1b-7a52-4d0e-9b1c-3f6d2a81c7e4" />
+                </Activation>
+                <Definitions>
+                  <Definition Id="Echora_Ufuk" DisplayName="Ekran karartma" AllowMultiple="false"
+                    Description="Karartma süresi, bugünkü karanlık, şimdi karart ve uyanık kal">
+                    <Capabilities>
+                      <Capability><Size Name="small" /></Capability>
+                      <Capability><Size Name="medium" /></Capability>
+                      <Capability><Size Name="large" /></Capability>
+                    </Capabilities>
+                    <ThemeResources>
+                      <Icons>
+                        <Icon Path="Resimler\simge-44.png" />
+                      </Icons>
+                      <Screenshots>
+                        <Screenshot Path="Resimler\onizleme.png" DisplayAltText="Gün batımı üstünde karartma süresi ve düğmeler" />
+                      </Screenshots>
+                    </ThemeResources>
+                  </Definition>
+                </Definitions>
+              </WidgetProvider>
+            </uap3:Properties>
+          </uap3:AppExtension>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

@@ -35,6 +35,15 @@ $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Echora'
 if (Test-Path $menu) {
     if ($PSCmdlet.ShouldProcess($menu, 'Kısayolları sil')) { Remove-Item $menu -Recurse -Force }
 }
+# Pencere öğesi (araclar\pencere-ogesi.ps1) bu klasörden kayıtlıysa önce kaydı kalkar: çalışan öğe dosyayı kilitler.
+$oge = Join-Path $Hedef 'pencere-ogesi'
+$paket = Get-AppxPackage -Name 'Echora.PencereOgesi' | Where-Object { $_.InstallLocation -ieq $oge }
+if ($paket -and $PSCmdlet.ShouldProcess($paket.PackageFullName, 'Pencere öğesini kaldır')) {
+    Remove-AppxPackage -Package $paket.PackageFullName
+    Get-Process echora-oge -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -ieq (Join-Path $oge 'echora-oge.exe') } | Stop-Process -Force
+    Start-Sleep -Milliseconds 300
+}
 if (Test-Path $Hedef) {
     if ($PSCmdlet.ShouldProcess($Hedef, 'Kurulum klasörünü sil')) { Remove-Item $Hedef -Recurse -Force }
 }
